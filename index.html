@@ -64,7 +64,7 @@ a{color:inherit}
 .field input,.field select,.field textarea{width:100%;height:52px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:0 14px 0 46px}
 .field textarea{height:auto;padding-top:14px;padding-bottom:14px;line-height:1.4;resize:none}
 .field.ta .ic{top:18px;transform:none}
-.field label{position:absolute;left:46px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;transition:opacity .1s}
+.field label{position:absolute;left:46px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
 .field.ta label{top:18px;transform:none}
 .field input:focus+label,.field input:not(:placeholder-shown)+label,.field textarea:focus+label,.field textarea:not(:placeholder-shown)+label{opacity:0}
 .field select{appearance:none;background:#fff}
@@ -110,6 +110,14 @@ a{color:inherit}
 .qty button{width:44px;height:48px;border-radius:10px;border:1px solid var(--line2);background:#fff;font-size:22px;font-weight:700}
 .sr{position:absolute;left:-9999px}
 html{touch-action:manipulation}
+.fab{position:fixed;right:20px;bottom:20px;width:60px;height:60px;border-radius:30px;border:0;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(10,78,90,.35);z-index:30}
+.fab:active{transform:scale(.95)}
+.wrap.pb{padding-bottom:104px}
+.olist{display:flex;flex-direction:column;gap:10px}
+.ocard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;text-decoration:none;min-height:80px}
+.ocard:active{opacity:.65;transform:scale(.99)}
+.ocard .ol{display:flex;flex-direction:column;gap:2px;min-width:0}
+.iconbtn:disabled{opacity:.3}
 .tile:active,.item.link:active,.btn:active,.chip:active,.back:active,.iconbtn:active,.pad button:active{opacity:.65;transform:scale(.98)}
 #bar{position:fixed;left:0;top:0;height:3px;width:0;background:var(--pri);z-index:99;opacity:0;transition:width .5s ease,opacity .2s}
 </style>
@@ -149,7 +157,7 @@ const IC = {
   cat: '<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>', phone: '<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/>',
   tag: '<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.500" cy="7.500" r="1.500"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-  note: '<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/>', down: '<path d="M6 9l6 6 6-6"/>', bt: '<path d="M7 7l10 10-5 4V3l5 4L7 17"/>',
+  note: '<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/>', up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', bt: '<path d="M7 7l10 10-5 4V3l5 4L7 17"/>',
   soap: '<path d="M7 11h10v9a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"/><path d="M9 11V8h6v3M12 3v3"/>', rent: '<path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/>',
   supplies: '<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>', transport: '<path d="M3 17V7h11v10M14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
   utilities: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>', wages: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -301,7 +309,8 @@ setInterval(() => { if (S.token && Date.now() - S.lastActive > 10 * 60 * 1000) {
 const offlineStrip = () => '<div id="offline" class="strip warn" role="status" ' + (S.offline ? '' : 'hidden') + '>No connection. You can keep looking, but saving needs the internet.</div>';
 const statusPill = (o) => o.status === 'Cancelled' ? '<span class="pill p-canc">Cancelled</span>' : (o.status === 'Completed' ? '<span class="pill p-comp">Completed</span>' : '<span class="pill p-rec">Received</span>');
 const payPill = (o) => o.status === 'Cancelled' ? '' : (o.paid ? '<span class="pill p-paid">Paid</span>' : '<span class="pill p-unpaid">Unpaid</span>');
-const topBar = (title, back, right) => '<div class="row" style="flex-wrap:wrap">' + (back ? '<a class="back" href="' + back + '">' + svg('back') + (back === '#/' ? 'Dashboard' : 'Back') + '</a>' : '') + '<h1 class="h1 grow">' + esc(title) + '</h1>' + (right || '') + '</div>';
+const fabBtn = (label) => '<button class="fab" id="add" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + svg('plus', 30) + '</button>';
+const topBar = (title, back, right) => '<div class="row" style="flex-wrap:wrap">' + (back ? '<a class="back" href="' + back + '">' + svg('back') + (back === '#/' ? 'Dashboard' : 'Back') + '</a>' : '') + '<h1 class="h1 grow" style="min-width:0">' + esc(title) + '</h1>' + (right || '') + '</div>';
 const iconById = (id) => { const c = (S.data.categories || []).find((x) => x.id === id); return c ? c.icon : 'tag'; };
 const catName = (id) => { const c = (S.data.categories || []).find((x) => x.id === id); return c ? c.name : 'Other'; };
 const lockedBtn = (label) => '<button class="btn locked block" disabled aria-disabled="true">' + svg('lock') + esc(label) + ' · Owner only</button>';
@@ -448,13 +457,13 @@ function drawDash(d) {
     '<div class="chips" role="group" aria-label="Period">' + periods.map((p) => '<button class="chip' + (dashPeriod === p[0] ? ' on' : '') + '" data-p="' + p[0] + '">' + p[1] + '</button>').join('') + '</div>' +
     '<div class="kpis">' + kp + '</div>' +
     '<div class="tiles">' + tile('#/new', 'plus', 'New order', true, true) + tile('#/orders', 'search', 'Find order', true) + tile('#/services', 'tag', 'Services', true) + tile('#/customers', 'users', 'Customers', true) + tile('#/reports', 'report', 'Reports', can('reports')) + tile('#/expenses', 'money', 'Expenses', can('expenses')) + tile('#/settings', 'settings', 'Settings', can('owner')) + '</div>' +
-    '<div class="card tight"><div class="row between" style="padding:16px 16px 8px"><span class="lab">Latest orders</span><span class="muted small">Entered by staff</span></div><div class="list">' + (d.latest.length ? d.latest.map(orderRow).join('') : '<div class="item muted">No orders yet.</div>') + '</div></div></div>';
+    '<div class="row between"><span class="lab">Latest orders</span><span class="muted small">Entered by staff</span></div><div class="olist">' + (d.latest.length ? d.latest.map(orderRow).join('') : '<div class="card muted">No orders yet.</div>') + '</div></div>';
   document.getElementById('um').onclick = () => { const m = document.getElementById('umenu'); m.hidden = !m.hidden; document.getElementById('um').setAttribute('aria-expanded', String(!m.hidden)); };
   document.getElementById('so').onclick = signOut;
   $app.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { dashPeriod = b.dataset.p; render(); }; });
 }
 function orderRow(o) {
-  return '<a class="item link" href="#/order/' + encodeURIComponent(o.id) + '"><div class="grow"><div style="font-weight:700">' + esc(o.id) + '</div><div class="small muted">' + esc(o.customerName) + ' · ' + esc(o.items.map((i) => i.name + ' ' + (unitOf(i) === 'pcs' ? '×' + qtyText(i.qty) : qtyText(i.qty) + ' kg')).join(', ')) + '</div></div><div style="text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end"><b>' + money(o.total) + '</b><span style="display:flex;gap:4px">' + payPill(o) + statusPill(o) + '</span></div></a>';
+  return '<a class="ocard" href="#/order/' + encodeURIComponent(o.id) + '"><div class="grow ol"><div class="small muted" style="font-weight:600">' + esc(o.id) + '</div><div style="font-weight:800;font-size:16px;overflow-wrap:anywhere">' + esc(o.customerName) + '</div><div class="small muted">' + esc(dateText(o.receivedAt)) + '</div></div><div style="text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end"><b>' + money(o.total) + '</b><span style="display:flex;gap:4px">' + payPill(o) + statusPill(o) + '</span></div></a>';
 }
 
 /* ================= New order ================= */
@@ -596,11 +605,11 @@ function payModal(o) {
 /* ================= Find order ================= */
 let FO = { q: '', f: 'all' };
 async function vOrders() {
-  $app.innerHTML = '<div class="wrap">' + offlineStrip() + topBar('Find order', '#/') + '<div class="card">' + field('fq', 'search', 'Customer name, order number or phone', FO.q) + '<div class="chips">' + [['all', 'All'], ['unpaid', 'Unpaid'], ['received', 'Received'], ['completed', 'Completed'], ['cancelled', 'Cancelled']].map((c) => '<button class="chip' + (FO.f === c[0] ? ' on' : '') + '" data-f="' + c[0] + '">' + c[1] + '</button>').join('') + '</div></div><div class="card tight"><div class="list" id="ol"><div class="item muted"><span class="spin"></span> Loading...</div></div></div><div id="more" class="muted small" hidden>Showing the latest 100. Type in the search box to narrow down.</div></div>';
+  $app.innerHTML = '<div class="wrap">' + offlineStrip() + topBar('Find order', '#/') + '<div class="card">' + field('fq', 'search', 'Customer name, order number or phone', FO.q) + '<div class="chips">' + [['all', 'All'], ['unpaid', 'Unpaid'], ['received', 'Received'], ['completed', 'Completed'], ['cancelled', 'Cancelled']].map((c) => '<button class="chip' + (FO.f === c[0] ? ' on' : '') + '" data-f="' + c[0] + '">' + c[1] + '</button>').join('') + '</div></div><div class="olist" id="ol"><div class="card muted"><span class="spin"></span> Loading...</div></div><div id="more" class="muted small" hidden>Showing the latest 100. Type in the search box to narrow down.</div></div>';
   let timer = null, seq = 0;
   const load = async () => {
     const my = ++seq;
-    try { const d = await api('orders', { q: FO.q, filter: FO.f }); const ol = document.getElementById('ol'); if (my !== seq || !ol) { return; } ol.innerHTML = d.orders.length ? d.orders.map(orderRow).join('') : '<div class="item muted">No orders found.</div>'; document.getElementById('more').hidden = !d.more; } catch (e) { if (my === seq && S.token && document.getElementById('ol')) { document.getElementById('ol').innerHTML = '<div class="item err">' + esc(e.message) + '</div>'; } }
+    try { const d = await api('orders', { q: FO.q, filter: FO.f }); const ol = document.getElementById('ol'); if (my !== seq || !ol) { return; } ol.innerHTML = d.orders.length ? d.orders.map(orderRow).join('') : '<div class="card muted">No orders found.</div>'; document.getElementById('more').hidden = !d.more; } catch (e) { if (my === seq && S.token && document.getElementById('ol')) { document.getElementById('ol').innerHTML = '<div class="card err">' + esc(e.message) + '</div>'; } }
   };
   document.getElementById('fq').oninput = (e) => { FO.q = e.target.value; clearTimeout(timer); timer = setTimeout(load, 300); };
   $app.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { FO.f = b.dataset.f; $app.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === b)); load(); }; });
@@ -616,7 +625,7 @@ async function vCustomers() {
     document.getElementById('cl').innerHTML = list.length ? list.slice(0, 200).map((c) => '<div class="item"><span class="av">' + esc(c.name.charAt(0).toUpperCase()) + '</span><div class="grow"><b>' + esc(c.name) + '</b> <span class="muted">· ' + esc(c.last4) + '</span><div class="small muted">' + esc(c.phone) + '</div></div><button class="iconbtn" data-e="' + c.id + '" aria-label="Edit ' + esc(c.name) + '">' + svg('edit') + '</button></div>').join('') : '<div class="item muted">No customer found.</div>';
     document.getElementById('cl').querySelectorAll('[data-e]').forEach((b) => { b.onclick = () => customerModal(S.data.customers.find((c) => c.id === b.dataset.e), () => render()); });
   };
-  $app.innerHTML = '<div class="wrap">' + offlineStrip() + topBar('Customers', '#/', '<button class="btn pri" id="add">' + svg('plus') + 'Add customer</button>') + '<div class="card">' + field('cq', 'search', 'Search name or phone', CQ) + '</div><div class="card tight"><div class="list" id="cl"></div></div></div>';
+  $app.innerHTML = '<div class="wrap pb">' + offlineStrip() + topBar('Customers', '#/') + fabBtn('Add customer') + '<div class="card">' + field('cq', 'search', 'Search name or phone', CQ) + '</div><div class="card tight"><div class="list" id="cl"></div></div></div>';
   document.getElementById('cq').oninput = (e) => { CQ = e.target.value; draw(); };
   document.getElementById('add').onclick = () => customerModal(null, () => render());
   draw();
@@ -632,14 +641,31 @@ function customerModal(c, done) {
 }
 
 /* ================= Services ================= */
+let REORDER_S = false;
 async function vServices() {
-  const cats = S.data.categories.filter((c) => c.type === 'service');
-  const groups = cats.map((c) => ({ c, list: S.data.services.filter((s) => s.categoryId === c.id) })).filter((g) => g.list.length);
   const ed = can('services');
-  $app.innerHTML = '<div class="wrap">' + offlineStrip() + topBar('Services', '#/', ed ? '<button class="btn pri" id="add">' + svg('plus') + 'Add service</button>' : '<button class="btn locked" disabled>' + svg('lock') + 'Owner only</button>') +
-    (groups.length ? groups.map((g) => '<div class="card tight"><div class="lab" style="padding:16px 16px 8px">' + esc(g.c.name) + ' · ' + g.list.length + '</div><div class="list">' + g.list.map((s) => '<div class="item"><span class="ico">' + svg(g.c.icon, 24) + '</span><div class="grow"><b>' + esc(s.name) + '</b><div class="small muted">' + (s.unit === 'pcs' ? 'per pcs' : 'per kg') + '</div></div><b>' + money(s.price) + '</b>' + (ed ? '<button class="iconbtn" data-e="' + s.id + '" aria-label="Edit ' + esc(s.name) + '">' + svg('edit') + '</button>' : '') + '</div>').join('') + '</div></div>').join('') : '<div class="card muted">No services yet.</div>') + '</div>';
-  const a = document.getElementById('add'); if (a && !a.disabled) { a.onclick = () => serviceModal(null); }
-  $app.querySelectorAll('[data-e]').forEach((b) => { b.onclick = () => serviceModal(S.data.services.find((s) => s.id === b.dataset.e)); });
+  const draw = () => {
+    const cats = S.data.categories.filter((c) => c.type === 'service');
+    const groups = cats.map((c) => ({ c, list: S.data.services.filter((s) => s.categoryId === c.id) })).filter((g) => g.list.length);
+    const ro = REORDER_S && ed;
+    const row = (g, s, i) => '<div class="item"><span class="ico">' + svg(g.c.icon, 24) + '</span><div class="grow"><b>' + esc(s.name) + '</b>' + (ro ? '' : '<div class="small muted">' + (s.unit === 'pcs' ? 'per pcs' : 'per kg') + '</div>') + '</div>' +
+      (ro ? '<button class="iconbtn" data-mv="up:' + s.id + '" aria-label="Move ' + esc(s.name) + ' up" ' + (i === 0 ? 'disabled' : '') + '>' + svg('up') + '</button><button class="iconbtn" data-mv="down:' + s.id + '" aria-label="Move ' + esc(s.name) + ' down" ' + (i === g.list.length - 1 ? 'disabled' : '') + '>' + svg('down') + '</button>'
+        : '<b>' + money(s.price) + '</b>' + (ed ? '<button class="iconbtn" data-e="' + s.id + '" aria-label="Edit ' + esc(s.name) + '">' + svg('edit') + '</button>' : '')) + '</div>';
+    $app.innerHTML = '<div class="wrap pb">' + offlineStrip() + topBar('Services', '#/', ed ? '<button class="btn' + (ro ? ' pri' : '') + '" id="ro">' + (ro ? 'Done' : 'Reorder') + '</button>' : '') + (ed && !ro ? fabBtn('Add service') : '') +
+      (ro ? '<div class="strip info">Use the arrows to change the order. This is the order shown when taking a new order.</div>' : '') +
+      (groups.length ? groups.map((g) => '<div class="card tight"><div class="lab" style="padding:16px 16px 8px">' + esc(g.c.name) + ' \u00b7 ' + g.list.length + '</div><div class="list">' + g.list.map((s, i) => row(g, s, i)).join('') + '</div></div>').join('') : '<div class="card muted">No services yet.</div>') + '<div id="rerr" class="err" hidden></div></div>';
+    const a = document.getElementById('add'); if (a) { a.onclick = () => serviceModal(null); }
+    const r = document.getElementById('ro'); if (r) { r.onclick = () => { REORDER_S = !REORDER_S; draw(); }; }
+    $app.querySelectorAll('[data-e]').forEach((b) => { b.onclick = () => serviceModal(S.data.services.find((s) => s.id === b.dataset.e)); });
+    $app.querySelectorAll('[data-mv]').forEach((b) => { b.onclick = async () => {
+      const [dir, id] = b.dataset.mv.split(':');
+      const y = window.scrollY; b.disabled = true;
+      try { const d = await api('service.move', { id, dir }); S.data.services = d.services; draw(); window.scrollTo(0, y); }
+      catch (e) { b.disabled = false; const m = document.getElementById('rerr'); if (m && S.token) { m.textContent = e.code === 'network' ? 'Not saved. Try again' : e.message; m.hidden = false; } }
+    }; });
+  };
+  REORDER_S = false;
+  draw();
 }
 function catSelect(id, type, selected) {
   const list = S.data.categories.filter((c) => c.type === type);
@@ -670,16 +696,29 @@ function confirmModal(title, text, yes, fn) {
 }
 
 /* ================= Categories ================= */
+let REORDER_C = false;
 async function vCategories() {
   const ed = can('services');
   const used = {};
   S.data.services.forEach((s) => { used[s.categoryId] = true; });
   let exp = []; try { if (can('expenses')) { exp = (await api('expense.list')).expenses; } } catch (e) { /* ignore */ }
   exp.forEach((x) => { used[x.categoryId] = true; });
-  const part = (title, type) => '<div class="card tight"><div class="lab" style="padding:16px 16px 8px">' + title + '</div><div class="list">' + S.data.categories.filter((c) => c.type === type).map((c) => '<div class="item"><span class="ico">' + svg(c.icon, 24) + '</span><div class="grow"><b>' + esc(c.name) + '</b></div>' + (ed ? '<button class="iconbtn" data-e="' + c.id + '" aria-label="Edit ' + esc(c.name) + '">' + svg('edit') + '</button>' : '') + '</div>').join('') + '</div></div>';
-  $app.innerHTML = '<div class="wrap">' + offlineStrip() + topBar('Categories', can('owner') ? '#/settings' : '#/services', ed ? '<button class="btn pri" id="add">' + svg('plus') + 'New category</button>' : '') + part('Service categories', 'service') + part('Expense categories', 'expense') + '</div>';
-  const a = document.getElementById('add'); if (a) { a.onclick = () => categoryModal(null, 'service', () => render()); }
-  $app.querySelectorAll('[data-e]').forEach((b) => { b.onclick = () => categoryModal(S.data.categories.find((c) => c.id === b.dataset.e), null, () => render(), !!used[b.dataset.e] || !can('expenses')); });
+  const draw = () => {
+    const ro = REORDER_C && ed;
+    const part = (title, type) => { const list = S.data.categories.filter((c) => c.type === type); return '<div class="card tight"><div class="lab" style="padding:16px 16px 8px">' + title + '</div><div class="list">' + list.map((c, i) => '<div class="item"><span class="ico">' + svg(c.icon, 24) + '</span><div class="grow"><b>' + esc(c.name) + '</b></div>' + (ro ? '<button class="iconbtn" data-mv="up:' + c.id + '" aria-label="Move ' + esc(c.name) + ' up" ' + (i === 0 ? 'disabled' : '') + '>' + svg('up') + '</button><button class="iconbtn" data-mv="down:' + c.id + '" aria-label="Move ' + esc(c.name) + ' down" ' + (i === list.length - 1 ? 'disabled' : '') + '>' + svg('down') + '</button>' : (ed ? '<button class="iconbtn" data-e="' + c.id + '" aria-label="Edit ' + esc(c.name) + '">' + svg('edit') + '</button>' : '')) + '</div>').join('') + '</div></div>'; };
+    $app.innerHTML = '<div class="wrap pb">' + offlineStrip() + topBar('Categories', can('owner') ? '#/settings' : '#/services', ed ? '<button class="btn' + (ro ? ' pri' : '') + '" id="ro">' + (ro ? 'Done' : 'Reorder') + '</button>' : '') + (ed && !ro ? fabBtn('New category') : '') + (ro ? '<div class="strip info">Use the arrows to change the order. Service categories show in this order when taking a new order.</div>' : '') + part('Service categories', 'service') + part('Expense categories', 'expense') + '<div id="rerr" class="err" hidden></div></div>';
+    const a = document.getElementById('add'); if (a) { a.onclick = () => categoryModal(null, 'service', () => render()); }
+    const r = document.getElementById('ro'); if (r) { r.onclick = () => { REORDER_C = !REORDER_C; draw(); }; }
+    $app.querySelectorAll('[data-e]').forEach((b) => { b.onclick = () => categoryModal(S.data.categories.find((c) => c.id === b.dataset.e), null, () => render(), !!used[b.dataset.e] || !can('expenses')); });
+    $app.querySelectorAll('[data-mv]').forEach((b) => { b.onclick = async () => {
+      const [dir, id] = b.dataset.mv.split(':');
+      const y = window.scrollY; b.disabled = true;
+      try { const d = await api('category.move', { id, dir }); S.data.categories = d.categories; draw(); window.scrollTo(0, y); }
+      catch (e) { b.disabled = false; const m = document.getElementById('rerr'); if (m && S.token) { m.textContent = e.code === 'network' ? 'Not saved. Try again' : e.message; m.hidden = false; } }
+    }; });
+  };
+  REORDER_C = false;
+  draw();
 }
 function categoryModal(c, presetType, done, inUse) {
   let type = c ? c.type : (presetType || 'service'), icon = c ? c.icon : 'tag';
@@ -699,7 +738,7 @@ async function vExpenses() {
   const { expenses } = await api('expense.list');
   const ym = todayStr().slice(0, 7);
   const month = expenses.filter((x) => x.at.startsWith(ym)).reduce((a, x) => a + x.price, 0);
-  $app.innerHTML = '<div class="wrap">' + offlineStrip() + topBar('Expenses', '#/', '<button class="btn pri" id="add">' + svg('plus') + 'Add expense</button>') + '<div class="kpi"><span class="small muted" style="font-weight:600">Total this month</span><b style="color:var(--danger)">' + money(month) + '</b></div><div class="card tight"><div class="list">' + (expenses.length ? expenses.map((x) => '<div class="item"><span class="ico">' + svg(iconById(x.categoryId), 24) + '</span><div class="grow"><b>' + esc(x.name) + '</b><div class="small muted">' + esc(catName(x.categoryId)) + ' · ' + esc(dateText(x.at.slice(0, 10))) + '</div></div><b style="color:var(--danger)">' + money(x.price) + '</b><button class="iconbtn" data-e="' + x.id + '" aria-label="Edit ' + esc(x.name) + '">' + svg('edit') + '</button></div>').join('') : '<div class="item muted">No expenses yet.</div>') + '</div></div></div>';
+  $app.innerHTML = '<div class="wrap pb">' + offlineStrip() + topBar('Expenses', '#/') + fabBtn('Add expense') + '<div class="kpi"><span class="small muted" style="font-weight:600">Total this month</span><b style="color:var(--danger)">' + money(month) + '</b></div><div class="card tight"><div class="list">' + (expenses.length ? expenses.map((x) => '<div class="item"><span class="ico">' + svg(iconById(x.categoryId), 24) + '</span><div class="grow"><b>' + esc(x.name) + '</b><div class="small muted">' + esc(catName(x.categoryId)) + ' · ' + esc(dateText(x.at.slice(0, 10))) + '</div></div><b style="color:var(--danger)">' + money(x.price) + '</b><button class="iconbtn" data-e="' + x.id + '" aria-label="Edit ' + esc(x.name) + '">' + svg('edit') + '</button></div>').join('') : '<div class="item muted">No expenses yet.</div>') + '</div></div></div>';
   document.getElementById('add').onclick = () => expenseModal(null);
   $app.querySelectorAll('[data-e]').forEach((b) => { b.onclick = () => expenseModal(expenses.find((x) => x.id === b.dataset.e)); });
 }
@@ -725,7 +764,7 @@ async function vReports() {
       (RP.period === 'custom' ? '<div class="card"><div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:150px">' + field('rf', 'cal', 'From', RP.from, { type: 'date' }) + '</div><div class="grow" style="min-width:150px">' + field('rt', 'cal', 'To', RP.to, { type: 'date' }) + '</div></div>' + (err ? '<div class="err">' + esc(err) + '</div>' : '') + '</div>' : '') +
       (r ? '<div class="muted small">' + esc(dateText(r.range[0])) + (r.range[0] === r.range[1] ? '' : ' to ' + esc(dateText(r.range[1]))) + '</div><div class="kpis"><div class="kpi"><span class="small muted" style="font-weight:600">Sales</span><b>' + money(r.sales) + '</b></div><div class="kpi"><span class="small muted" style="font-weight:600">Expenses</span><b>' + money(r.expenses) + '</b></div><div class="kpi"><span class="small muted" style="font-weight:600">Profit</span><b style="color:' + (r.profit < 0 ? 'var(--danger)' : 'inherit') + '">' + money(r.profit) + '</b><span class="small muted">Sales minus expenses</span></div><div class="kpi"><span class="small muted" style="font-weight:600">Orders</span><b>' + r.orders + '</b><span class="small muted">Average ' + money(r.averageOrder) + '</span></div></div>' +
       '<div class="card"><div class="lab">' + (r.bucketKind === 'hour' ? 'Sales by hour' : 'Sales by day') + '</div>' + chart + '</div>' +
-      '<div class="two"><div class="l"><div class="card"><div class="lab">Best-selling services</div>' + rows(r.services, 'No sales yet.') + '</div><div class="card"><div class="lab">Cancelled orders</div><div class="small muted" style="margin-top:-8px">Not counted in any number above</div><div class="kv"><span>Orders cancelled</span><span>' + r.cancelledCount + '</span></div><div class="kv"><span>Value of cancelled orders</span><span>' + money(r.cancelledValue) + '</span></div>' + r.cancelled.map((c) => '<a class="kv" href="#/order/' + encodeURIComponent(c.id) + '" style="text-decoration:none"><span>' + esc(c.customerName) + '<br><span class="small">' + esc(c.id) + ' · ' + esc(dateText(c.receivedAt.slice(0, 10))) + '</span></span><span>' + money(c.total) + '</span></a>').join('') + '</div></div>' +
+      '<div class="two"><div class="l"><div class="card"><div class="lab">Best-selling services</div>' + rows(r.services, 'No sales yet.') + '</div><div class="card"><div class="lab">Cancelled orders</div><div class="small muted" style="margin-top:-8px">Not counted in any number above</div><div class="kv"><span>Orders cancelled</span><span>' + r.cancelledCount + '</span></div><div class="kv"><span>Value of cancelled orders</span><span>' + money(r.cancelledValue) + '</span></div>' + '<div class="olist">' + r.cancelled.map((c) => '<a class="ocard" href="#/order/' + encodeURIComponent(c.id) + '"><div class="grow ol"><div class="small muted" style="font-weight:600">' + esc(c.id) + '</div><div style="font-weight:800;font-size:16px;overflow-wrap:anywhere">' + esc(c.customerName) + '</div><div class="small muted">' + esc(dateText(c.receivedAt)) + '</div></div><div style="text-align:right"><b>' + money(c.total) + '</b></div></a>').join('') + '</div>' + '</div></div>' +
       '<div class="r"><div class="card"><div class="lab">Payments</div><div class="kv"><span>Paid</span><span>' + money(r.paid) + '</span></div><div class="kv"><span>Unpaid</span><span>' + money(r.unpaid) + '</span></div></div><div class="card"><div class="lab">By payment method</div>' + rows(r.byMethod, 'No payments yet.') + '</div><div class="card"><div class="lab">Expenses by category</div>' + rows(r.expensesByCategory, 'No expenses.') + '</div></div></div>' : '<div class="card muted"><span class="spin"></span> Loading...</div>') + '</div>';
     $app.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { RP.period = b.dataset.p; if (RP.period === 'custom' && !RP.from) { RP.from = RP.to = todayStr(); } vReports(); }; });
     ['rf', 'rt'].forEach((id) => { const e = document.getElementById(id); if (e) { e.onchange = () => { RP.from = val('rf'); RP.to = val('rt'); vReports(); }; } });
@@ -774,7 +813,7 @@ async function vUsers() {
   if (!can('owner')) { return $app.innerHTML = '<div class="wrap">' + topBar('Users and access', '#/') + '<div class="card">' + lockedBtn('Users') + '</div></div>'; }
   const st = S.data.settings, users = S.data.users || [];
   const perms = [['perm_reports', 'See Reports', 'Sales, profit and cancelled orders'], ['perm_expenses', 'See Expenses', 'The Expenses list and total'], ['perm_services', 'Add and edit services and categories', 'Prices and category names'], ['perm_cancel', 'Cancel an order', 'Staff cannot cancel orders unless you turn this on']];
-  $app.innerHTML = '<div class="wrap">' + offlineStrip() + topBar('Users and access', '#/settings', '<button class="btn pri" id="add">' + svg('plus') + 'New user</button>') + '<div class="two"><div class="l"><div class="card tight"><div class="lab" style="padding:16px 16px 8px">Users</div><div class="list">' + users.map((u) => '<div class="item"><span class="av">' + esc(u.name.charAt(0).toUpperCase()) + '</span><div class="grow"><b>' + esc(u.name) + '</b> <span class="pill p-comp">' + (u.role === 'owner' ? 'Owner' : 'Staff') + '</span><div class="small muted">' + (u.active ? 'Can sign in' : 'Turned off, cannot sign in') + '</div></div><button class="iconbtn" data-e="' + u.id + '" aria-label="Edit ' + esc(u.name) + '">' + svg('edit') + '</button></div>').join('') + '</div></div></div>' +
+  $app.innerHTML = '<div class="wrap pb">' + offlineStrip() + topBar('Users and access', '#/settings') + fabBtn('New user') + '<div class="two"><div class="l"><div class="card tight"><div class="lab" style="padding:16px 16px 8px">Users</div><div class="list">' + users.map((u) => '<div class="item"><span class="av">' + esc(u.name.charAt(0).toUpperCase()) + '</span><div class="grow"><b>' + esc(u.name) + '</b> <span class="pill p-comp">' + (u.role === 'owner' ? 'Owner' : 'Staff') + '</span><div class="small muted">' + (u.active ? 'Can sign in' : 'Turned off, cannot sign in') + '</div></div><button class="iconbtn" data-e="' + u.id + '" aria-label="Edit ' + esc(u.name) + '">' + svg('edit') + '</button></div>').join('') + '</div></div></div>' +
     '<div class="r"><div class="card"><div class="lab">What staff can do</div><div class="small muted">Owners can always do everything. Staff can always create orders, take payments, mark orders as completed, add notes and manage customers.</div>' + perms.map((p) => '<div class="row" style="min-height:60px;border-top:1px solid #E8EEF2"><span class="grow"><b style="font-size:15px">' + p[1] + '</b><br><span class="small muted">' + p[2] + '</span></span><button class="sw" role="switch" data-k="' + p[0] + '" aria-checked="' + (st[p[0]] === 'yes') + '" aria-label="' + p[1] + ' for staff"><i></i></button></div>').join('') + '<div id="pmsg" class="small" role="status"></div><div class="small muted">Only owners can open Settings and manage users.</div></div></div></div></div>';
   document.getElementById('add').onclick = () => userModal(null);
   $app.querySelectorAll('[data-e]').forEach((b) => { b.onclick = () => userModal(users.find((u) => u.id === b.dataset.e)); });
