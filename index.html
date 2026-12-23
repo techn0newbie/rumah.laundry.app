@@ -878,12 +878,6 @@ function shiftLines(r) {
     r.paidList.forEach((p) => { o.push(pad(p.id, 'IDR ' + dots3(p.amount))); o.push('  ' + (p.customer + ' · ' + tr(p.method) + ' · ' + p.paidAt.substr(11, 5)).slice(0, W - 2)); });
     o.push(d);
   }
-  if (r.opening !== undefined) {
-    o.push(tr('Cash in the drawer'), pad('  ' + tr('Opening balance'), r.opening === null ? '-' : 'IDR ' + dots3(r.opening)), pad('  ' + tr('Cash received'), 'IDR ' + dots3(r.cashIn)));
-    o.push(pad('  ' + tr('Cash expenses'), (r.expensesTotal ? '-' : '') + 'IDR ' + dots3(r.expensesTotal)));
-    r.cashExpenses.forEach((e) => { o.push(pad('    ' + e.name.slice(0, Math.max(6, W - 22)), dots3(e.amount))); });
-    o.push(pad(tr('Expected cash in drawer'), r.expectedCash === null ? '-' : 'IDR ' + dots3(r.expectedCash)), d);
-  }
   if (r.expenseList) {
     o.push(tr('Expense details'));
     if (!(r.expenseList || []).length) { o.push(tr('No expenses yet.')); }
@@ -891,6 +885,12 @@ function shiftLines(r) {
     o.push(pad(tr('Total expenses'), 'IDR ' + dots3(r.expensesAll || 0)));
     if ((r.expenseList || []).some((e) => e.fromDrawer)) { o.push('* ' + tr('From drawer')); }
     o.push(d);
+  }
+  if (r.opening !== undefined) {
+    o.push(tr('Cash in the drawer'), pad('  ' + tr('Opening balance'), r.opening === null ? '-' : 'IDR ' + dots3(r.opening)), pad('  ' + tr('Cash received'), 'IDR ' + dots3(r.cashIn)));
+    o.push(pad('  ' + tr('Cash expenses'), (r.expensesTotal ? '-' : '') + 'IDR ' + dots3(r.expensesTotal)));
+    r.cashExpenses.forEach((e) => { o.push(pad('    ' + e.name.slice(0, Math.max(6, W - 22)), dots3(e.amount))); });
+    o.push(pad(tr('Expected cash in drawer'), r.expectedCash === null ? '-' : 'IDR ' + dots3(r.expectedCash)), d);
   }
   if (r.byStaff.length) {
     o.push(tr('By staff'));
@@ -913,6 +913,7 @@ async function vShift() {
     '<div class="card"><div class="lab">Orders by status</div>' + row('Received', r.received) + row('Completed', r.completed) + row('Cancelled', r.cancelled) + '</div>' +
     '<div class="card"><div class="lab">Payment summary</div>' + (r.byMethod.length ? r.byMethod.map((m) => row(esc(tr(m.name)) + ' · ' + m.count, money(m.amount))).join('') : '<div class="muted">No payments yet.</div>') + row('Total received', money(r.collected), true) + '</div>' +
     '<div class="card"><div class="lab">Payment details</div>' + ((r.paidList || []).length ? r.paidList.map((p) => '<div class="row between" style="padding:9px 0;border-bottom:1px solid #E8EEF2;gap:10px"><div class="grow" style="min-width:0"><b>' + esc(p.id) + '</b><div class="small muted">' + esc(p.customer) + '</div><div class="small muted">' + esc(tr(p.method)) + ' · ' + esc(stampText(p.paidAt)) + (p.paidBy ? ' · ' + esc(p.paidBy) : '') + '</div></div><b style="white-space:nowrap">' + money(p.amount) + '</b></div>').join('') : '<div class="muted">No payments yet.</div>') + row('Total received', money(r.collected), true) + '</div>' +
+    (r.expenseList ? '<div class="card"><div class="lab">Expense details</div>' + ((r.expenseList || []).length ? r.expenseList.map((e) => '<div class="row between" style="padding:9px 0;border-bottom:1px solid #E8EEF2;gap:10px"><div class="grow" style="min-width:0"><b>' + esc(e.name) + '</b><div class="small muted">' + esc(stampText(e.at)) + (e.fromDrawer ? ' · ' + esc(tr('From drawer')) : '') + '</div></div><b style="white-space:nowrap">' + money(e.amount) + '</b></div>').join('') : '<div class="muted">No expenses yet.</div>') + row('Total expenses', money(r.expensesAll || 0), true) + '</div>' : '') +
     (r.opening === undefined ? '' : '<div class="card"><div class="lab">Cash in the drawer</div>' +
       row('Opening balance', r.opening === null ? '<span class="muted">Not entered</span>' : money(r.opening)) +
       row('Cash received', money(r.cashIn)) +
@@ -920,7 +921,6 @@ async function vShift() {
       (r.cashExpenses.length ? r.cashExpenses.map((e) => '<div class="kv small muted" style="padding-left:12px"><span>' + esc(e.name) + '</span><span>' + money(e.amount) + '</span></div>').join('') : '') +
       row('Expected cash in drawer', r.expectedCash === null ? '-' : money(r.expectedCash), true) +
       (sid ? '' : '<button class="btn block" id="obe" style="margin-top:10px">' + (r.opening === null ? 'Enter opening balance' : 'Change opening balance') + '</button>') + '</div>') +
-    (r.expenseList ? '<div class="card"><div class="lab">Expense details</div>' + ((r.expenseList || []).length ? r.expenseList.map((e) => '<div class="row between" style="padding:9px 0;border-bottom:1px solid #E8EEF2;gap:10px"><div class="grow" style="min-width:0"><b>' + esc(e.name) + '</b><div class="small muted">' + esc(stampText(e.at)) + (e.fromDrawer ? ' · ' + esc(tr('From drawer')) : '') + '</div></div><b style="white-space:nowrap">' + money(e.amount) + '</b></div>').join('') : '<div class="muted">No expenses yet.</div>') + row('Total expenses', money(r.expensesAll || 0), true) + '</div>' : '') +
     (r.byStaff.length ? '<div class="card"><div class="lab">By staff</div>' + r.byStaff.map((p) => row(esc(p.name) + ' · ' + p.orders + ' ' + tr('orders'), p.collected ? money(p.collected) : '')).join('') + '</div>' : '') +
     '<div class="card"><div class="row"><button class="btn blue grow" id="sprt">' + svg('print') + 'Print report</button><a class="btn blue grow" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('```\n' + text + '\n```') + '">' + svg('wa') + 'Send via WhatsApp</a></div>' + (sid ? '' : '<button class="btn block" id="srf" style="margin-top:10px">Refresh</button><button class="btn pri big block" id="scl" style="margin-top:10px">Close shift</button>') + (can('reports') && !sid ? '<a class="btn block" href="#/shifts" style="margin-top:10px">Shift history</a>' : '') + '<div id="perr" class="err" hidden></div></div></div>';
   document.getElementById('sprt').onclick = async () => {
